@@ -1,19 +1,21 @@
+
 import React, { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import lang from "./languageConstants";
 import { OMDB_API_URL, OMDB_API_KEY } from "../utils/constants";
-import { addGPTMoviesResult, hideGPTSuggestions } from "../utils/GPTSlice";
+import {
+  addGPTMoviesResult,
+  hideGPTSuggestions
+} from "../utils/GPTSlice";
 
 const GPTSearchBar = () => {
   const searchText = useRef(null);
   const dispatch = useDispatch();
 
-  // Search each recommended movie using OMDb
+  // Search recommended movies using OMDb
   const searchMovieOMDB = async (movie) => {
     const response = await fetch(
-      `${OMDB_API_URL}?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(
-        movie,
-      )}&type=movie`,
+      `${OMDB_API_URL}?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(movie)}&type=movie`
     );
 
     const json = await response.json();
@@ -38,31 +40,50 @@ const GPTSearchBar = () => {
     try {
       dispatch(hideGPTSuggestions());
 
-      // Call our Express backend
-      const response = await fetch(
-        "http://localhost:5000/api/recommendations",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            prompt: userPrompt,
-          }),
+      const API_URL = process.env.REACT_APP_AI_API_URL;
+
+      if (!API_URL) {
+        throw new Error("AI API URL is not configured");
+      }
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
         },
-      );
+        body: JSON.stringify({
+          prompt: userPrompt
+        })
+      });
+
+      const contentType = response.headers.get("content-type");
 
       if (!response.ok) {
-        throw new Error("Failed to get AI recommendations");
+        const errorText = await response.text();
+        throw new Error(
+          `Backend error (${response.status}): ${errorText.slice(0, 200)}`
+        );
+      }
+
+      if (!contentType || !contentType.includes("application/json")) {
+        const errorText = await response.text();
+        throw new Error(
+          `Expected JSON but received: ${errorText.slice(0, 200)}`
+        );
       }
 
       const data = await response.json();
 
-      // Get recommended movie names
       const getMovies = data.movies;
 
-      // Search each recommended movie in OMDb
-      const promiseArray = getMovies.map((movie) => searchMovieOMDB(movie));
+      if (!Array.isArray(getMovies) || getMovies.length === 0) {
+        throw new Error("No movie recommendations received");
+      }
+
+      // Search each recommended movie using OMDb
+      const promiseArray = getMovies.map((movie) =>
+        searchMovieOMDB(movie)
+      );
 
       const OMDBResults = await Promise.all(promiseArray);
 
@@ -70,16 +91,19 @@ const GPTSearchBar = () => {
       dispatch(
         addGPTMoviesResult({
           movieName: getMovies,
-          movieResults: OMDBResults,
-        }),
+          movieResults: OMDBResults
+        })
       );
+
     } catch (error) {
       console.error("GPT Search Error:", error);
-      alert("Something went wrong. Please try again.");
+      alert(error.message || "Something went wrong. Please try again.");
     }
   };
 
-  const languageSelected = useSelector((store) => store.config.lang);
+  const languageSelected = useSelector(
+    (store) => store.config.lang
+  );
 
   return (
     <div className="pt-[30%] md:pt-[10%] flex justify-center">
@@ -109,3 +133,4 @@ const GPTSearchBar = () => {
 };
 
 export default GPTSearchBar;
+
