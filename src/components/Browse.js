@@ -1,46 +1,30 @@
-
-import { useSelector } from 'react-redux';
-import useNowPlayingmovies from '../hooks/useNowPlayingmovies'
-import useTopRatedMovies from '../hooks/useTopRatedMovies';
-import useTrendingmovies from '../hooks/useTrendingMovies';
-import useUpcomingMovies from '../hooks/useUpcomingMovies';
-import usePopularMovies from '../hooks/usepopularMovies';
-import GPTSearch from './GPTSearch';
-import Header from './Header'
-import MainContainer from './MainContainer';
-import SecondaryContainer from './SecondaryContainer';
+import { useSelector } from "react-redux";
+import useNowPlayingmovies from "../hooks/useNowPlayingmovies";
+import GPTSearch from "./GPTSearch";
+import Header from "./Header";
+import MainContainer from "./MainContainer";
+import SecondaryContainer from "./SecondaryContainer";
 
 const Browse = () => {
-    const showGPTSearch = useSelector((store) => store.GPT.showGPTSearch);
-    useNowPlayingmovies(); //updates the redux store with now playing movies.
-    usePopularMovies();
-    useTopRatedMovies();
-    useUpcomingMovies();
-    useTrendingmovies();
+  const showGPTSearch = useSelector((store) => store.GPT.showGPTSearch);
 
-    return (
-        <div>
-            <Header />
-            {
-                showGPTSearch ?
-                    (<GPTSearch />) :
-                    (<>
-                        <MainContainer />
-                        <SecondaryContainer />
-                    </>)
-            }
+  // Fetch movies using OMDb
+  useNowPlayingmovies();
 
-            {/* 
-             MainContainer 
-                -VideoBackground
-                -Videotitle
-             SecondaryContainer
-                -MovieList*n
-                  -cards*n
-                  -
-            */}
-        </div>
-    )
-}
+  return (
+    <div>
+      <Header />
 
-export default Browse
+      {showGPTSearch ? (
+        <GPTSearch />
+      ) : (
+        <>
+          <MainContainer />
+          <SecondaryContainer />
+        </>
+      )}
+    </div>
+  );
+};
+
+export default Browse;

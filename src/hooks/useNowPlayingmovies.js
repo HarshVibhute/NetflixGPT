@@ -1,22 +1,43 @@
 import { useDispatch, useSelector } from "react-redux";
 import { addNowPlayingMovies } from "../utils/movieSlice";
 import { useEffect } from "react";
-import { API_OPTIONS } from "../utils/constants";
+import { OMDB_API_URL, OMDB_API_KEY } from "../utils/constants";
 
 const useNowPlayingmovies = () => {
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
-    const nowPlaying = useSelector((store) => store.movies.nowPlayingMovies);
-    const getNowPlayingMovies = async () => {
-        const data = await fetch('https://api.themoviedb.org/3/movie/now_playing?page=1', API_OPTIONS);
-        const json = await data.json();
-        console.log(json);
-        dispatch(addNowPlayingMovies(json.results));
+  const nowPlaying = useSelector((store) => store.movies.nowPlayingMovies);
+
+  const getNowPlayingMovies = async () => {
+    try {
+      if (!OMDB_API_KEY) {
+        console.error("OMDb API key is missing!");
+        return;
+      }
+
+      const response = await fetch(
+        `${OMDB_API_URL}?apikey=${OMDB_API_KEY}&s=avengers&type=movie`,
+      );
+
+      const json = await response.json();
+
+      console.log("OMDb API Response:", json);
+
+      if (json.Response === "True") {
+        dispatch(addNowPlayingMovies(json.Search));
+      } else {
+        console.error("OMDb API Error:", json.Error);
+      }
+    } catch (error) {
+      console.error("Movie fetching failed:", error);
     }
-    useEffect(() => {
-        if (!nowPlaying)          //if we do not have nowPlaying movies then only make API Call
-            getNowPlayingMovies();
-    }, []);
-}
+  };
+
+  useEffect(() => {
+    if (!nowPlaying || nowPlaying.length === 0) {
+      getNowPlayingMovies();
+    }
+  }, []);
+};
 
 export default useNowPlayingmovies;

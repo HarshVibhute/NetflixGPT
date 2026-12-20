@@ -1,22 +1,34 @@
-import React from 'react'
-import { useSelector } from 'react-redux'
-import VideoBackground from './VideoBackground';
-import VideoTitle from './VideoTitle';
+import React from "react";
+import { useSelector } from "react-redux";
+import VideoTitle from "./VideoTitle";
 
 const MainContainer = () => {
-    const movies = useSelector((store) => store.movies?.nowPlayingMovies);
-  
-    if (movies === null)
-        return;  //This is for the case when we are into the for first time when no movie is updated in the store or else that movies[0] will throw error. This is termed as Early return.
-    const mainMovie = movies?.[0];
-    // console.log(mainMovie);
-    const { original_title, overview, id } = mainMovie;
-    return (
-        <div className='pt-[30%] bg-black md:pt-0'>
-            <VideoTitle title={original_title} overview={overview} />
-            <VideoBackground movieid={id} />
-        </div>
-    )
-}
+  const movies = useSelector((store) => store.movies?.nowPlayingMovies);
 
-export default MainContainer
+  if (!movies || movies.length === 0) {
+    return <div className="bg-black text-white p-10">Loading movies...</div>;
+  }
+
+  const mainMovie = movies[0];
+
+  return (
+    <div className="bg-black text-white">
+      <div className="relative">
+        <img
+          src={mainMovie.Poster}
+          alt={mainMovie.Title}
+          className="w-full h-[400px] md:h-[600px] object-contain"
+        />
+
+        <div className="p-6">
+          <VideoTitle
+            title={mainMovie.Title}
+            overview="Discover movies on NetflixGPT."
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MainContainer;

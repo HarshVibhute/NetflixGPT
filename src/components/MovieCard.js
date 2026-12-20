@@ -1,41 +1,52 @@
-import React, { useState } from 'react';
-import { IMG_CDN_URL } from '../utils/constants';
+
+import React, { useState } from "react";
 
 const MovieCard = ({ posterpath, title, overview, rating }) => {
-    const [isHovered, setIsHovered] = useState(false);
-    if (posterpath === null) return null;
-    // Function to format the rating to 1 decimal place and add a star
-    const formatRating = (rating) => {
-        return rating.toFixed(1) + ' ⭐';
-    };
-    return (
-        <div
-            className={`relative w-28 md:w-72 transition-all duration-300 ${isHovered ? 'hovered-card' : ''
-                } border-2 border-gray-800 overflow-hidden`}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-        >
-            {/* Movie Poster */}
-            <img
-                alt='Movie Poster'
-                src={IMG_CDN_URL + posterpath}
-                className='w-full h-auto transform-gpu hover:opacity-75'
-            />
+  const [isHovered, setIsHovered] = useState(false);
 
-            {/* Movie Details on Hover */}
-            <div className={`absolute inset-0 flex flex-col items-center justify-center p-4 bg-black bg-opacity-75 opacity-0 ${isHovered ? 'hover:opacity-100' : ''
-                }`}>
-                {/* Movie Overview */}
-                <p className='text-white mb-2 text-center text-xs md:text-sm'>{overview}</p>
+  if (!posterpath || posterpath === "N/A") {
+    return null;
+  }
 
-                {/* Movie Title */}
-                <h2 className='text-white text-base md:text-lg font-bold mb-2'>{title}</h2>
+  return (
+    <div
+      className="relative w-28 md:w-72 border-2 border-gray-800 overflow-hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <img
+        src={posterpath}
+        alt={title || "Movie Poster"}
+        className="w-full h-auto"
+        onError={(e) => {
+          e.currentTarget.parentElement.style.display = "none";
+        }}
+      />
 
-                {/* Movie Rating */}
-                <p className='text-white text-xs md:text-2xl'>{`Rating: ${formatRating(rating)}`}</p>
-            </div>
-        </div>
-    );
+      <div
+        className={`absolute inset-0 flex flex-col items-center justify-center p-4 bg-black bg-opacity-80 transition-opacity ${
+          isHovered ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <p className="text-white text-xs md:text-sm text-center mb-2">
+          {overview && overview !== "N/A"
+            ? overview
+            : "No overview available"}
+        </p>
+
+        <h2 className="text-white text-base md:text-lg font-bold mb-2">
+          {title}
+        </h2>
+
+        <p className="text-white text-sm">
+          {rating && rating !== "N/A"
+            ? `IMDb Rating: ${rating}/10`
+            : "Rating unavailable"}
+        </p>
+      </div>
+    </div>
+  );
 };
 
 export default MovieCard;
+
