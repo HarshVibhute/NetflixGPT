@@ -1,12 +1,8 @@
-
 import React, { useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import lang from "./languageConstants";
-import { OMDB_API_URL, OMDB_API_KEY } from "../utils/constants";
-import {
-  addGPTMoviesResult,
-  hideGPTSuggestions
-} from "../utils/GPTSlice";
+import { AI_API_URL, OMDB_API_URL, OMDB_API_KEY } from "../utils/constants";
+import { addGPTMoviesResult, hideGPTSuggestions } from "../utils/GPTSlice";
 
 const GPTSearchBar = () => {
   const searchText = useRef(null);
@@ -15,7 +11,9 @@ const GPTSearchBar = () => {
   // Search recommended movies using OMDb
   const searchMovieOMDB = async (movie) => {
     const response = await fetch(
-      `${OMDB_API_URL}?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(movie)}&type=movie`
+      `${OMDB_API_URL}?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(
+        movie,
+      )}&type=movie`,
     );
 
     const json = await response.json();
@@ -40,20 +38,18 @@ const GPTSearchBar = () => {
     try {
       dispatch(hideGPTSuggestions());
 
-      const API_URL = process.env.REACT_APP_AI_API_URL;
-
       if (!API_URL) {
         throw new Error("AI API URL is not configured");
       }
 
-      const response = await fetch(API_URL, {
+      const response = await fetch(AI_API_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          prompt: userPrompt
-        })
+          prompt: userPrompt,
+        }),
       });
 
       const contentType = response.headers.get("content-type");
@@ -61,14 +57,14 @@ const GPTSearchBar = () => {
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(
-          `Backend error (${response.status}): ${errorText.slice(0, 200)}`
+          `Backend error (${response.status}): ${errorText.slice(0, 200)}`,
         );
       }
 
       if (!contentType || !contentType.includes("application/json")) {
         const errorText = await response.text();
         throw new Error(
-          `Expected JSON but received: ${errorText.slice(0, 200)}`
+          `Expected JSON but received: ${errorText.slice(0, 200)}`,
         );
       }
 
@@ -81,9 +77,7 @@ const GPTSearchBar = () => {
       }
 
       // Search each recommended movie using OMDb
-      const promiseArray = getMovies.map((movie) =>
-        searchMovieOMDB(movie)
-      );
+      const promiseArray = getMovies.map((movie) => searchMovieOMDB(movie));
 
       const OMDBResults = await Promise.all(promiseArray);
 
@@ -91,19 +85,16 @@ const GPTSearchBar = () => {
       dispatch(
         addGPTMoviesResult({
           movieName: getMovies,
-          movieResults: OMDBResults
-        })
+          movieResults: OMDBResults,
+        }),
       );
-
     } catch (error) {
       console.error("GPT Search Error:", error);
       alert(error.message || "Something went wrong. Please try again.");
     }
   };
 
-  const languageSelected = useSelector(
-    (store) => store.config.lang
-  );
+  const languageSelected = useSelector((store) => store.config.lang);
 
   return (
     <div className="pt-[30%] md:pt-[10%] flex justify-center">
@@ -133,4 +124,3 @@ const GPTSearchBar = () => {
 };
 
 export default GPTSearchBar;
-
