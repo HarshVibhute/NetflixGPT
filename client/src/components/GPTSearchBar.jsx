@@ -18,7 +18,7 @@ export default function GPTSearchBar({ onRecommendations }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "AI recommendation failed.");
-      onRecommendations(data.recommendations || []);
+      onRecommendations(data.movies || []);
       toast.success("Recommendations ready");
     } catch (error) {
       toast.error(error.message || "Could not get recommendations.");
@@ -44,7 +44,7 @@ export default function GPTSearchBar({ onRecommendations }) {
           {loading ? "Thinking..." : "GPT Search"}
         </button>
       </div>
-      <p className="helper-text">AI suggestions require the optional backend and OpenAI API key.</p>
+      <p className="helper-text">AI-powered movie suggestions using Groq.</p>
     </form>
   );
 }
